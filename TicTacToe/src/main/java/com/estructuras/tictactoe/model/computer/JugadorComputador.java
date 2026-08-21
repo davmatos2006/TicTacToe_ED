@@ -17,7 +17,7 @@ public class JugadorComputador extends Jugador implements Serializable {
         this.miniMax = new MiniMax(simbolo);
     }
 
-    private static final int PROFUNDIDAD_MAXIMA_TEMPRANA = 4;
+    private static final int PROFUNDIDAD_MAXIMA_TEMPRANA = 2;
     private static final int UMBRAL_BUSQUEDA_COMPLETA = 6;
 
     /**

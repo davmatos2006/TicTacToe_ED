@@ -8,7 +8,7 @@
 
 .tarjeta {
     -fx-background-color: white;
-    -fx-padding: 30;
+    -fx-padding: 15;
     -fx-background-radius: 20;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 15, 0, 0, 5);
 }
@@ -125,3 +125,35 @@
 .simbolo-o {
     -fx-text-fill: #FF9F1C;
 }
+
+/* ========================================
+   MARCADOR DE PARTIDAS (SCOREBOARD)
+======================================== */
+.marcador-contenedor {
+    -fx-background-color: white;
+    -fx-padding: 5;
+    -fx-background-radius: 20;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 10, 0, 0, 3);
+}
+
+.marcador-caja {
+    -fx-alignment: center;
+    -fx-padding: 0 15;
+}
+
+.marcador-titulo {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #828282;
+}
+
+.marcador-numero {
+    -fx-font-size: 14px;
+    -fx-font-family: "Arial Rounded MT Bold", "Comic Sans MS", sans-serif;
+    -fx-font-weight: bold;
+}
+
+/* Colores Candy para los números del marcador */
+.texto-x { -fx-text-fill: #2EC4B6; }      /* Turquesa */
+.texto-o { -fx-text-fill: #FF9F1C; }      /* Naranja */
+.texto-empate { -fx-text-fill: #FFB7B2; } /* Rosa Pastel */

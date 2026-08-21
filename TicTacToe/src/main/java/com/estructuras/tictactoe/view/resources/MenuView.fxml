@@ -11,14 +11,35 @@
       fx:controller="com.estructuras.tictactoe.view.controllers.MenuViewController" 
       stylesheets="@estilos.css"
       styleClass="fondo-principal"
-      alignment="CENTER" spacing="40">
+      alignment="CENTER" spacing="20">
 
     <!-- Título Principal -->
     <Label text="Tres en Raya" styleClass="titulo" />
            
     <!-- Subtítulo (Mantenemos un estilo simple para texto secundario) -->
     <Label text="Estructuras de Datos" 
-           style="-fx-font-size: 18px; -fx-text-fill: #828282; -fx-padding: -30 0 20 0;"/>
+           style="-fx-font-size: 18px; -fx-text-fill: #828282; -fx-padding: -15 0 10 0;"/>
+    <VBox alignment="CENTER" spacing="10">
+        <Label text="Registro Histórico" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #828282;"/>
+        
+        <VBox alignment="CENTER" styleClass="marcador-contenedor" maxWidth="350">
+            <!-- X Score -->
+            <VBox styleClass="marcador-caja">
+                <Label text="Jugador X" styleClass="marcador-titulo"/>
+                <Label fx:id="lblGanX" text="0" styleClass="marcador-numero, texto-x"/>
+            </VBox>
+            <!-- Empates -->
+            <VBox styleClass="marcador-caja">
+                <Label text="Empates" styleClass="marcador-titulo"/>
+                <Label fx:id="lblEmpate" text="0" styleClass="marcador-numero, texto-empate"/>
+            </VBox>
+            <!-- O Score -->
+            <VBox styleClass="marcador-caja">
+                <Label text="Jugador O" styleClass="marcador-titulo"/>
+                <Label fx:id="lblGanO" text="0" styleClass="marcador-numero, texto-o"/>
+            </VBox>
+        </VBox>
+    </VBox>
 
     <!-- Contenedor Tarjeta -->
     <VBox alignment="CENTER" spacing="20" maxWidth="350" styleClass="tarjeta">

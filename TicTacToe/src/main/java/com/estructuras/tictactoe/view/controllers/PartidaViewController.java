@@ -252,7 +252,10 @@ public class PartidaViewController implements Initializable {
     }
 
     private void ejecutarRetornoAlMenu(ActionEvent event) {
-        Navegacion.avanzar(event, this, "MenuView.fxml");
+        MenuViewController menu =Navegacion.avanzarConControlador(event, this, "MenuView.fxml");
+    
+        if (menu != null) 
+            menu.actualizarEstadistica();
     }
 
     private void alertaExito(String nombre) {

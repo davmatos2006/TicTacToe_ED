@@ -1,6 +1,7 @@
 package com.estructuras.tictactoe.controllers;
 
 import com.estructuras.tictactoe.model.computer.JugadorComputador;
+import com.estructuras.tictactoe.model.game.Estadistica;
 import com.estructuras.tictactoe.model.game.Jugador;
 import com.estructuras.tictactoe.model.game.Movimiento;
 import com.estructuras.tictactoe.model.game.Partida;
@@ -11,6 +12,7 @@ import javafx.util.Duration;
 
 public class PartidaController {
     private Partida partida;
+    private Estadistica estadistica;
     private PartidaViewController vistaPrincipal;
     private PauseTransition pauseTransitionActual;
     private boolean pausado;
@@ -18,6 +20,7 @@ public class PartidaController {
 
     public PartidaController(Partida partida) {
       this.partida = partida;
+      this.estadistica = Estadistica.getInstance();
       this.vistaPrincipal = null;
       this.pausado = false;
       this.pauseTransitionActual = null;
@@ -25,6 +28,7 @@ public class PartidaController {
 
     public PartidaController(Partida partida, PartidaViewController vista) {
       this.partida = partida;
+      this.estadistica = Estadistica.getInstance();
       this.vistaPrincipal = vista;
       this.pausado = false;
       this.pauseTransitionActual = null;
@@ -59,6 +63,8 @@ public class PartidaController {
         }
 
         if (partida.isGameOver()) {
+            actualizarEstadistica();
+            
             return true;
         }
 
@@ -89,8 +95,9 @@ public class PartidaController {
 
             if (partida.isGameOver()) {
                 if (vistaPrincipal != null) {
-                    vistaPrincipal.mostrarModalFinal();
+                    vistaPrincipal.mostrarModalFinal();  
                 }
+                actualizarEstadistica();
                 return;
             }
             
@@ -166,5 +173,13 @@ public class PartidaController {
     public boolean estaPausada() {
         return pausado;
     }
-
+    
+    private void actualizarEstadistica() {
+        if (partida.hayGanador()) {
+                Jugador ganador = partida.getGanador();
+                estadistica.registrarVictoria(ganador.getSimbolo());
+            } else {
+               estadistica.incrementarEmpate();
+            }
+    }
 }

@@ -148,4 +148,14 @@ public class Partida implements Serializable{
         Random rand = new Random();
         indiceJugadorActual  = rand.nextInt(2);
     }
+    
+    /**
+     * Retorna el jugador que gano la partida.
+     * @return 
+     */
+    public Jugador getGanador() {
+        if (hayGanador())
+            return jugadores[indiceJugadorActual];
+        return null;
+    }
 }
