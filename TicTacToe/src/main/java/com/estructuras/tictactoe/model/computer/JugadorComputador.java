@@ -30,20 +30,34 @@ public class JugadorComputador extends Jugador implements Serializable {
      * @return movimiento con mayor utilidad 
      */
     public Movimiento realizarMovimiento(Tablero tablero) {
-        // Recrear miniMax si fue deserializado
+        inicializarMiniMax();
+        
+        int profundidad = calcularProfundidad(tablero);
+
+        ArbolTablero arbol = construirArbol(tablero, profundidad);
+
+        return miniMax.obtenerMejorMovimiento(arbol.getRaiz(), getSimbolo());
+    }
+
+    private void inicializarMiniMax() {
         if (miniMax == null) {
             miniMax = new MiniMax(getSimbolo());
         }
-        
-        int casillasVacias = tablero.getCasillasVacias().size();
-        int profundidad = (casillasVacias <= UMBRAL_BUSQUEDA_COMPLETA)
-                ? casillasVacias
-                : PROFUNDIDAD_MAXIMA_TEMPRANA;
+    }
 
+    private int calcularProfundidad(Tablero tablero) {
+        int casillasVacias = tablero.getCasillasVacias().size();
+        if (casillasVacias <= UMBRAL_BUSQUEDA_COMPLETA) {
+            return casillasVacias;
+        } else {
+            return PROFUNDIDAD_MAXIMA_TEMPRANA; 
+        }
+    }
+
+    private ArbolTablero construirArbol(Tablero tablero, int profundidad) {
         ArbolTablero arbol = new ArbolTablero();
         arbol.construirArbol(tablero, getSimbolo(), profundidad);
-
-        return miniMax.obtenerMejorMovimiento(arbol.getRaiz(), getSimbolo());
+        return arbol;
     }
 
     /**

@@ -190,6 +190,13 @@ public class Tablero implements Serializable{
         return positions;
     }
 
+    public Simbolo getCasilla(int row, int col) {
+        if (!esPosValida(row, col)) {
+            throw new IllegalArgumentException("Posición inválida: (" + row + ", " + col + ")");
+        }
+        return tablero[row][col];
+    }
+
     /**
      * Crea una copia del tablero actual.
      * @return una nueva instancia de Tablero con los mismos valores que el tablero actual,

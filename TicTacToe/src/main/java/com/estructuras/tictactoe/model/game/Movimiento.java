@@ -28,4 +28,12 @@ public class Movimiento {
     public Simbolo getSimbolo() {
         return simbolo;
     }
+
+    public String toString() {
+        return "Movimiento{" +
+                "[" + row +
+                ",=" + col +
+                "], " + simbolo +
+                '}';
+    }
 }
