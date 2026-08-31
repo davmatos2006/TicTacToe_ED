@@ -33,9 +33,7 @@ public class ArbolTablero {
      */
     public void construirArbol(Tablero tableroActual, Simbolo turnoActual, int profundidad) {
 
-        if (! validarConfiguracion(tableroActual, turnoActual, profundidad)) {
-            throw new IllegalArgumentException("Configuración inválida para construir el árbol");
-        }
+        validarConfiguracion(tableroActual, turnoActual, profundidad);
 
         raiz = new NodoTablero(tableroActual.clone());
 
@@ -77,7 +75,7 @@ public class ArbolTablero {
 
             nodo.agregarHijo(subArbol);
 
-            Simbolo siguienteTurno = obtenerSiguienteSimbolo(turnoActual);
+            Simbolo siguienteTurno = obtenerSiguienteTurno(turnoActual);
 
             construirDesdeNodo(
                 nuevoNodo,
@@ -90,10 +88,6 @@ public class ArbolTablero {
     /**
      * Crea un nuevo nodo a partir de un movimiento en el tablero.
      *
-     * @param fila fila del movimiento
-     * @param columna columna del movimiento
-     * @param turnoActual símbolo del jugador que realiza el movimiento
-     * @param tablero estado actual del tablero
      * @return nuevo nodo con el estado actualizado del tablero
      */
     private NodoTablero crearNodo(int fila, int columna, Simbolo turnoActual, Tablero tablero) {
@@ -106,7 +100,7 @@ public class ArbolTablero {
         
     } 
 
-    
+
 
     /**
      * Determina si un nodo es terminal, es decir, si el juego ha terminado
@@ -124,12 +118,9 @@ public class ArbolTablero {
     /**
      * Valida la configuración del árbol antes de construirlo.
      *
-     * @param tablero estado actual del tablero
-     * @param turnoActual símbolo del jugador que debe mover
-     * @param profundidad cantidad de niveles a generar
      * @return true si la configuración es válida, false en caso contrario
      */
-    private boolean validarConfiguracion(Tablero tablero, Simbolo turnoActual, int profundidad) {
+    private void validarConfiguracion(Tablero tablero, Simbolo turnoActual, int profundidad) {
         if (tablero == null) {
             throw new IllegalArgumentException("El tablero no puede ser null");
         }
@@ -139,13 +130,12 @@ public class ArbolTablero {
         if (profundidad < 0) {
             throw new IllegalArgumentException("La profundidad no puede ser negativa");
         }
-        return true;
     }
 
     /**
      * Retorna el símbolo correspondiente al siguiente turno.
      */
-    private Simbolo obtenerSiguienteSimbolo(Simbolo simbolo) {
+    private Simbolo obtenerSiguienteTurno(Simbolo simbolo) {
 
         if (simbolo == Simbolo.X) {
             return Simbolo.O;

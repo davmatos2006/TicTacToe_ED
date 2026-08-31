@@ -177,7 +177,7 @@ public class PartidaViewController implements Initializable {
             return;
         }
         
-        Movimiento mov = MiniMax.obtenerMejorMovimiento(controladorPartida.getTablero(), controladorPartida.getJugadorActual().getSimbolo());
+        Movimiento mov = MiniMax.obtenerMejorMovimientoHumano(controladorPartida.getTablero(), controladorPartida.getJugadorActual().getSimbolo());
         
         // Simulación: Supongamos que Minimax recomienda la fila 1, columna 1
         int filaSugerida = mov.getRow();
