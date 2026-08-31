@@ -10,6 +10,10 @@ public class MiniMax implements Serializable {
     private static final long serialVersionUID = 1L;
     private Simbolo simboloComputadora;
     private Simbolo simboloHumano;
+    private int GANADOR_COMPUTADORA = 1;
+    private int GANADOR_HUMANO = -1;
+    private int EMPATE = 0;
+    private static int PROFUNDIDAD_MAXIMA = 2;
 
     public MiniMax(Simbolo simbolComputadora) {
       this.simboloComputadora = simbolComputadora;
@@ -27,19 +31,37 @@ public class MiniMax implements Serializable {
     private int calcularUtilidad(NodoTablero nodo, Simbolo turnoActual) {
         if(nodo == null) {return 0;}
 
-        if(nodo.getEstadoTablero().esGanador(simboloComputadora)) {
-          return 1;
-        } else if(nodo.getEstadoTablero().esGanador(simboloHumano)) {
-          return -1;
-        } else if(nodo.getEstadoTablero().esEmpate()) {
-          return 0;
+        Integer utilidadTerminal = evaluarEstadoTerminal(nodo.getEstadoTablero());
+        if (utilidadTerminal != null) {
+            return utilidadTerminal;
         }
+        return evaluarNoTerminal(nodo, turnoActual);
+    }
+
+    /**
+     * Evalúa si el tablero actual es un estado terminal (ganador o empate).
+     * @param tablero estado actual del tablero
+     * @return utilidad correspondiente al estado terminal, o null si no lo es
+     */
+    private Integer evaluarEstadoTerminal( Tablero tablero) {
+        if(tablero.esGanador(simboloComputadora)) {
+          return GANADOR_COMPUTADORA;
+        } else if(tablero.esGanador(simboloHumano)) {
+          return GANADOR_HUMANO;
+        } else if(tablero.esEmpate()) {
+          return EMPATE;
+        }
+        return null; // No es un estado terminal
+    }
+
+    private Integer evaluarNoTerminal(NodoTablero nodo, Simbolo turnoActual) {
+        if(nodo == null) {return 0;}
+
         List<ArbolTablero> listaHijos = nodo.getHijos();
         if (listaHijos.isEmpty()) {
-          // Nodo no terminal pero sin hijos: se alcanzó el límite de profundidad
-          // del árbol antes de conocer el desenlace. Se trata como neutro.
           return 0;
         }
+
         if(turnoActual == simboloComputadora) {
           int utilidadMax = Integer.MIN_VALUE;
           for(ArbolTablero hijo : listaHijos) {
@@ -48,6 +70,7 @@ public class MiniMax implements Serializable {
           }
             return utilidadMax;
         }
+
         if(turnoActual == simboloHumano) {
           int utilidadMin = Integer.MAX_VALUE;
           for(ArbolTablero hijo : listaHijos) {
@@ -57,6 +80,7 @@ public class MiniMax implements Serializable {
           return utilidadMin;
         }
         return 0;
+
     }
 
     /**
@@ -85,19 +109,20 @@ public class MiniMax implements Serializable {
       return mejorMovimiento;
     }
     
+    /**
+     * Obtiene el mejor movimiento para el jugador especificado a partir del tablero actual.
+     * @return mejor movimiento para el jugador especificado
+     */
     public static Movimiento obtenerMejorMovimiento(Tablero tablero, Simbolo simboloJugador) {
-        ArbolTablero arbol = new ArbolTablero();
-        // Se construye el árbol a una profundidad fija. Podría ser configurable.
-        int profundidadBusqueda = 5; 
-        arbol.construirArbol(tablero, simboloJugador, profundidadBusqueda);
+        ArbolTablero arbol = new ArbolTablero(); 
+        arbol.construirArbol(tablero, simboloJugador, PROFUNDIDAD_MAXIMA);
 
         NodoTablero raizArbol = arbol.getRaiz();
 
         if (raizArbol == null) {
-            return null; // No se pudo construir el árbol o el tablero está vacío/finalizado
+            return null; 
         }
         
-        // Se crea una instancia de MiniMax para usar sus métodos de evaluación del árbol.
         MiniMax miniMaxEvaluador = new MiniMax(simboloJugador);
         
         return miniMaxEvaluador.obtenerMejorMovimiento(raizArbol, simboloJugador);

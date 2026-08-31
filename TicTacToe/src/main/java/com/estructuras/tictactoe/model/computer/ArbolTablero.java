@@ -33,22 +33,8 @@ public class ArbolTablero {
      */
     public void construirArbol(Tablero tableroActual, Simbolo turnoActual, int profundidad) {
 
-        if (tableroActual == null) {
-            throw new IllegalArgumentException(
-                "El tablero no puede ser null"
-            );
-        }
-
-        if (turnoActual == null || turnoActual == Simbolo.V) {
-            throw new IllegalArgumentException(
-                "El turno debe ser X u O"
-            );
-        }
-
-        if (profundidad < 0) {
-            throw new IllegalArgumentException(
-                "La profundidad no puede ser negativa"
-            );
+        if (! validarConfiguracion(tableroActual, turnoActual, profundidad)) {
+            throw new IllegalArgumentException("Configuración inválida para construir el árbol");
         }
 
         raiz = new NodoTablero(tableroActual.clone());
@@ -70,75 +56,90 @@ public class ArbolTablero {
 
         Tablero tablero = nodo.getEstadoTablero();
 
-        /*
-         * Condiciones de parada.
-         */
-        if (profundidad == 0) {
+        if (profundidad <= 0) {
             return;
         }
 
-        if (tablero.esGanador(Simbolo.X)
-                || tablero.esGanador(Simbolo.O)
-                || tablero.esEmpate()) {
+        if (esEstadoTerminal(nodo)) {
             return;
         }
 
-        /*
-         * Obtener todas las casillas disponibles.
-         */
         for (Integer[] posicion : tablero.getCasillasVacias()) {
 
             int fila = posicion[0];
             int columna = posicion[1];
 
-            /*
-             * Crear una copia independiente del tablero.
-             */
-            Tablero nuevoTablero = tablero.clone();
+            NodoTablero nuevoNodo = crearNodo(fila, columna, turnoActual, tablero);
 
-            /*
-             * Crear el movimiento.
-             */
-            Movimiento movimiento =
-                new Movimiento(fila, columna, turnoActual);
-
-            /*
-             * Aplicar el movimiento sobre la copia.
-             */
-            nuevoTablero.realizarMovimiento(movimiento);
-
-            /*
-             * Crear el nodo correspondiente al nuevo estado.
-             */
-            NodoTablero nuevoNodo =
-                new NodoTablero(nuevoTablero);
-            nuevoNodo.setMovimiento(movimiento);
-            /*
-             * Crear el subárbol cuya raíz es el nuevo nodo.
-             */
+            
             ArbolTablero subArbol =
                 new ArbolTablero(nuevoNodo);
 
-            /*
-             * Agregar el subárbol como hijo del nodo actual.
-             */
             nodo.agregarHijo(subArbol);
 
-            /*
-             * Cambiar el turno.
-             */
-            Simbolo siguienteTurno =
-                obtenerSiguienteSimbolo(turnoActual);
+            Simbolo siguienteTurno = obtenerSiguienteSimbolo(turnoActual);
 
-            /*
-             * Continuar construyendo el árbol.
-             */
             construirDesdeNodo(
                 nuevoNodo,
                 siguienteTurno,
                 profundidad - 1
             );
         }
+    }
+
+    /**
+     * Crea un nuevo nodo a partir de un movimiento en el tablero.
+     *
+     * @param fila fila del movimiento
+     * @param columna columna del movimiento
+     * @param turnoActual símbolo del jugador que realiza el movimiento
+     * @param tablero estado actual del tablero
+     * @return nuevo nodo con el estado actualizado del tablero
+     */
+    private NodoTablero crearNodo(int fila, int columna, Simbolo turnoActual, Tablero tablero) {
+        Tablero copyTablero = tablero.clone();
+        Movimiento movimiento = new Movimiento(fila, columna, turnoActual);
+        copyTablero.realizarMovimiento(movimiento);
+        NodoTablero nuevoNodo = new NodoTablero(copyTablero);
+        nuevoNodo.setMovimiento(movimiento);
+        return nuevoNodo;
+        
+    } 
+
+    
+
+    /**
+     * Determina si un nodo es terminal, es decir, si el juego ha terminado
+     * ya sea por victoria de un jugador o empate.
+     * @param nodo
+     * @return
+     */
+    private boolean esEstadoTerminal(NodoTablero nodo) {
+        Tablero tablero = nodo.getEstadoTablero();
+        return tablero.esGanador(Simbolo.X)
+                || tablero.esGanador(Simbolo.O)
+                || tablero.esEmpate();
+    }
+
+    /**
+     * Valida la configuración del árbol antes de construirlo.
+     *
+     * @param tablero estado actual del tablero
+     * @param turnoActual símbolo del jugador que debe mover
+     * @param profundidad cantidad de niveles a generar
+     * @return true si la configuración es válida, false en caso contrario
+     */
+    private boolean validarConfiguracion(Tablero tablero, Simbolo turnoActual, int profundidad) {
+        if (tablero == null) {
+            throw new IllegalArgumentException("El tablero no puede ser null");
+        }
+        if (turnoActual == null || turnoActual == Simbolo.V) {
+            throw new IllegalArgumentException("El turno debe ser X u O");
+        }
+        if (profundidad < 0) {
+            throw new IllegalArgumentException("La profundidad no puede ser negativa");
+        }
+        return true;
     }
 
     /**
