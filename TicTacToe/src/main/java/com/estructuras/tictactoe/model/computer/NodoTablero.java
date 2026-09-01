@@ -9,13 +9,17 @@ import com.estructuras.tictactoe.model.game.Tablero;
 
 public class NodoTablero {
     private Tablero estadoTablero;
+    private int utilidad;
     private List<ArbolTablero> hijos;
     private Movimiento movimiento;
+    private com.estructuras.tictactoe.model.game.Simbolo turnoNodo;
 
     public NodoTablero(Tablero estadoTablero) {
         this.estadoTablero = estadoTablero;
+        this.utilidad = 0;
         this.hijos = new ArrayList<>();
         this.movimiento = null;
+        this.turnoNodo = com.estructuras.tictactoe.model.game.Simbolo.V;
     }
 
     /**
@@ -40,11 +44,32 @@ public class NodoTablero {
     }
 
 
+    public int getUtilidad() {
+        return utilidad;
+    }
+
+    /**
+     * Establece la utilidad del nodo.
+     *
+     * @param utilidad valor de utilidad
+     */
+    public void setUtilidad(int utilidad) {
+        this.utilidad = utilidad;
+    }
+
     public Movimiento getMovimiento() {
       return movimiento;
     }
 
     public void setMovimiento(Movimiento movimiento) {
       this.movimiento = movimiento;
+    }
+
+    public com.estructuras.tictactoe.model.game.Simbolo getTurnoNodo() {
+      return turnoNodo;
+    }
+
+    public void setTurnoNodo(com.estructuras.tictactoe.model.game.Simbolo turnoNodo) {
+      this.turnoNodo = turnoNodo;
     }
 }

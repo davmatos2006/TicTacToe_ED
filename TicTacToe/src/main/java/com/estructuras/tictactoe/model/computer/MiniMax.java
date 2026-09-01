@@ -42,11 +42,12 @@ public class MiniMax implements Serializable {
 
         Integer utilidadTerminal = evaluarEstadoTerminal(nodo.getEstadoTablero() , profundidad);
         if (utilidadTerminal != null) {
+            nodo.setUtilidad(utilidadTerminal);
             return utilidadTerminal;
         }
 
         if ( nodo.getHijos() == null || nodo.getHijos().isEmpty() || profundidad >= PROFUNDIDAD_MAXIMA) {
-            return calcularHeuristica(nodo.getEstadoTablero());
+            return calcularHeuristica(nodo);
         }
 
         if (turnoActual == simboloComputadora) {
@@ -75,9 +76,9 @@ public class MiniMax implements Serializable {
      * @param tablero
      * @return
      */
-    private int calcularHeuristica(Tablero tablero) {
+    private int calcularHeuristica(NodoTablero nodo) {
         int utilidad = 0;
-
+        Tablero tablero = nodo.getEstadoTablero();
 
         // Evaluar líneas
         for (int i = 0; i < 3; i++) {
@@ -94,6 +95,7 @@ public class MiniMax implements Serializable {
             utilidad -= PESO_CENTRO;
         }
 
+        nodo.setUtilidad(utilidad); 
         return utilidad;
     }
 

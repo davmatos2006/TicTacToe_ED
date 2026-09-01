@@ -127,6 +127,92 @@
 }
 
 /* ========================================
+   ÁRBOL DE DECISIONES
+======================================== */
+.panel-arbol {
+    -fx-background-color: rgba(255, 255, 255, 0.9);
+    -fx-padding: 12;
+    -fx-background-radius: 18;
+    -fx-border-color: #DDEAF6;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(17, 24, 39, 0.08), 10, 0, 0, 4);
+}
+
+.arbol-view {
+    -fx-pref-width: 260;
+    -fx-pref-height: 320;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.arbol-view .tree-cell {
+    -fx-padding: 6 10;
+    -fx-background-radius: 10;
+    -fx-text-fill: #011627;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+}
+
+.arbol-view .tree-cell:selected {
+    -fx-background-color: #2EC4B6;
+    -fx-text-fill: white;
+}
+
+.arbol-view .tree-disclosure-node {
+    -fx-cursor: hand;
+}
+
+.linea-arbol {
+    -fx-stroke: #8aa7c5;
+    -fx-stroke-width: 2;
+    -fx-opacity: 0.9;
+}
+
+.nodo-arbol {
+    -fx-background-color: linear-gradient(to bottom, #ffffff, #f2f9ff);
+    -fx-background-radius: 12;
+    -fx-border-color: #cfe3f5;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-padding: 8;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.07), 6, 0, 0, 2);
+}
+
+.nodo-arbol-titulo {
+    -fx-font-weight: bold;
+    -fx-text-fill: #011627;
+    -fx-font-size: 12px;
+}
+
+.nodo-arbol-jugador {
+    -fx-text-fill: #2EC4B6;
+    -fx-font-weight: bold;
+}
+
+.nodo-arbol-utilidad {
+    -fx-text-fill: #5b6475;
+    -fx-font-size: 11px;
+}
+
+.mini-celda {
+    -fx-background-color: #eef5fb;
+    -fx-border-color: #d7e3ef;
+    -fx-border-width: 1;
+    -fx-font-weight: bold;
+    -fx-font-size: 9px;
+    -fx-text-fill: #011627;
+}
+
+.mini-x {
+    -fx-text-fill: #2EC4B6;
+}
+
+.mini-o {
+    -fx-text-fill: #FF9F1C;
+}
+
+/* ========================================
    MARCADOR DE PARTIDAS (SCOREBOARD)
 ======================================== */
 .marcador-contenedor {

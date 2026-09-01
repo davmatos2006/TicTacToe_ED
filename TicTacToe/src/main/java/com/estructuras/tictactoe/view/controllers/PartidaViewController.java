@@ -10,7 +10,7 @@ import com.estructuras.tictactoe.model.persistencia.PartidaSerializer;
 import com.estructuras.tictactoe.model.persistencia.RegistroPartida;
 import com.estructuras.tictactoe.model.persistencia.RutaGuardado;
 import com.estructuras.tictactoe.view.Navegacion;
-
+import com.estructuras.tictactoe.view.NodoVisual;
 
 import java.net.URL;
 import java.util.ResourceBundle;
@@ -24,7 +24,9 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -35,6 +37,9 @@ public class PartidaViewController implements Initializable {
     @FXML private Label lblPC;
     @FXML private Label lblTurno;
     @FXML private GridPane gridTablero;
+    @FXML private Button btnVerArbol;
+    @FXML private Pane arbolPanel;
+    @FXML private VBox tablaArbol;
 
     // --- CAPA 2: MODAL GUARDADO ---
     @FXML private StackPane modalGuardar;
@@ -43,18 +48,23 @@ public class PartidaViewController implements Initializable {
     @FXML private Label lblGanador;
     @FXML private StackPane modalFinal;
 
+
     private PartidaController controladorPartida;
     private Button[][] matrizBotones;
     private PauseTransition transicionPista;
     private MiniMax minimax;
+    private ArbolViewController arbolVisualController;
 
     private final String RUTA_ARCHIVO = RutaGuardado.getRuta();
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // Inicializamos la matriz visual de botones[cite: 14]
         matrizBotones = new Button[3][3];
         dibujarCuadriculaVacia();
+        arbolVisualController = new ArbolViewController(arbolPanel);
+        arbolPanel.setVisible(false);
+        arbolPanel.setManaged(false);
+        btnVerArbol.setText("Ver árbol");
     }
 
     /**
@@ -67,6 +77,7 @@ public class PartidaViewController implements Initializable {
       if (controladorPartida.estaPausada()) {
           controladorPartida.reanudarPartida();
       }
+      arbolVisualController.limpiar();
       actualizarVistaTablero();
     }
 
@@ -130,7 +141,6 @@ public class PartidaViewController implements Initializable {
                 Button btn = matrizBotones[i][j];
                 Simbolo sim = controladorPartida.getTablero().getTablero()[i][j];
 
-                // Limpiamos estilos previos de colores o pistas
                 btn.getStyleClass().removeAll("simbolo-x", "simbolo-o", "casilla-pista");
 
                 if (sim == Simbolo.V || sim == null) {
@@ -138,11 +148,11 @@ public class PartidaViewController implements Initializable {
                 } else switch (sim) {
                     case X:
                         btn.setText("X");
-                        btn.getStyleClass().add("simbolo-x"); // Pinta la X de turquesa
+                        btn.getStyleClass().add("simbolo-x");
                         break;
                     case O:
                         btn.setText("O");
-                        btn.getStyleClass().add("simbolo-o"); // Pinta la O de naranja
+                        btn.getStyleClass().add("simbolo-o");
                         break;
                     default:
                         btn.setText(""); 
@@ -153,8 +163,14 @@ public class PartidaViewController implements Initializable {
 
         lblTurno.setText("Turno de: " + controladorPartida.getJugadorActual().getSimbolo());
         boolean esPC = controladorPartida.getJugadorActual() instanceof JugadorComputador;
-        
         lblPC.setVisible(esPC);
+
+        if (arbolVisualController != null && controladorPartida != null) {
+            arbolVisualController.actualizarDesdeEstado(
+                controladorPartida.getTablero(),
+                controladorPartida.getJugadorActual().getSimbolo()
+            );
+        }
     }
 
     /**
@@ -179,14 +195,11 @@ public class PartidaViewController implements Initializable {
         
         Movimiento mov = MiniMax.obtenerMejorMovimientoHumano(controladorPartida.getTablero(), controladorPartida.getJugadorActual().getSimbolo());
         
-        // Simulación: Supongamos que Minimax recomienda la fila 1, columna 1
         int filaSugerida = mov.getRow();
         int colSugerida = mov.getCol();
 
         Button btnSugerido = matrizBotones[filaSugerida][colSugerida];
-        if (false) return; //TODO que la pista no sea en una casilla ocupada.
 
-        // Iluminamos la casilla de color amarillo dorado
         btnSugerido.getStyleClass().add("casilla-pista");
 
         transicionPista = new PauseTransition(Duration.seconds(1.5));
@@ -212,12 +225,6 @@ public class PartidaViewController implements Initializable {
         txtNombreGuardado.clear();
         txtNombreGuardado.setPromptText("Asigna un nombre a tu partida...");
         controladorPartida.reanudarPartida();
-    }
-
-    private void ocultarModalGuardar() {
-        modalGuardar.setVisible(false);
-        txtNombreGuardado.clear();
-        txtNombreGuardado.setPromptText("Asigna un nombre a tu partida...");
     }
 
     @FXML
@@ -256,14 +263,6 @@ public class PartidaViewController implements Initializable {
     
         if (menu != null) 
             menu.actualizarEstadistica();
-    }
-
-    private void alertaExito(String nombre) {
-        Alert alertaExito = new Alert(Alert.AlertType.INFORMATION);
-        alertaExito.setTitle("Partida Guardada");
-        alertaExito.setHeaderText(null);
-        alertaExito.setContentText("Tu partida '" + nombre + "' se guardó correctamente.");
-        alertaExito.showAndWait(); // Pausa la ejecución hasta que el usuario dé OK
     }
 
     private void alertaError(Exception e) {
@@ -317,6 +316,27 @@ public class PartidaViewController implements Initializable {
         }
         modalFinal.setVisible(true);
 
+    }
+
+
+    /*
+    ----------------------------------------
+    área de código para el manejo del árbol N-ario y Minimax
+    ----------------------------------------
+    */
+    @FXML
+    private void alternarVistaArbol(ActionEvent event) {
+        boolean visible = !arbolPanel.isVisible();
+        arbolPanel.setVisible(visible);
+        arbolPanel.setManaged(visible);
+        btnVerArbol.setText(visible ? "Ocultar árbol" : "Ver árbol");
+
+        if (visible && controladorPartida != null) {
+            arbolVisualController.actualizarDesdeEstado(
+                controladorPartida.getTablero(),
+                controladorPartida.getJugadorActual().getSimbolo()
+            );
+        }
     }
 
 }

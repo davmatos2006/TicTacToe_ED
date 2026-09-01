@@ -5,13 +5,31 @@ import com.estructuras.tictactoe.model.game.*;
 public class ArbolTablero {
 
   private NodoTablero raiz;
+  private Simbolo turnoActual;
 
     /**
      * Constructor vacío.
      * Permite crear un árbol que posteriormente tendrá una raíz.
      */
     public ArbolTablero() {
-        this.raiz = null;
+        this.raiz = new NodoTablero(new Tablero());
+        this.turnoActual = null;
+    }
+
+    public ArbolTablero(Simbolo turnoActual) {
+        this.raiz = new NodoTablero(new Tablero());
+        this.turnoActual = turnoActual;
+    }
+
+
+    /**
+     * Constructor que recibe un nodo raíz.
+     *
+     * @param raiz nodo raíz
+     */
+    public ArbolTablero(NodoTablero raiz) {
+        this.raiz = raiz;
+        this.turnoActual = null;
     }
 
     /**
@@ -19,8 +37,9 @@ public class ArbolTablero {
      *
      * @param raiz nodo raíz
      */
-    public ArbolTablero(NodoTablero raiz) {
+    public ArbolTablero(NodoTablero raiz, Simbolo turnoActual) {
         this.raiz = raiz;
+        this.turnoActual = turnoActual;
     }
 
     /**
@@ -36,6 +55,7 @@ public class ArbolTablero {
         validarConfiguracion(tableroActual, turnoActual, profundidad);
 
         raiz = new NodoTablero(tableroActual.clone());
+        raiz.setTurnoNodo(turnoActual);
 
         construirDesdeNodo(
             raiz,
