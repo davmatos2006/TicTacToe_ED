@@ -114,6 +114,8 @@ public class ArbolViewController {
 
         double totalHijos = 0;
         for (NodoVisual hijo : nodo.getHijos()) {
+
+            
             totalHijos += calcularAnchoSubarbol(hijo);
         }
         totalHijos += H_GAP * (nodo.getHijos().size() - 1);
